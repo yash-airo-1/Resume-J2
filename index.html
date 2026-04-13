@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Formatter - Input</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.14/ace.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 10px;
+            background: #f4f4f4;
+        }
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: calc(100vh - 30px);
+        }
+        .left-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        h1 {
+            color: #e74c3c;
+            text-align: center;
+            margin: 5px 0;
+            font-size: 22px;
+        }
+        p {
+            margin: 5px 0;
+            font-size: 13px;
+        }
+        #jsonEditor {
+            width: 100%;
+            flex: 1;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            margin-bottom: 8px;
+            font-family: 'Courier New', monospace;
+            min-height: 0;
+        }
+        .error {
+            color: red;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+        .preview-button {
+            padding: 8px 15px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .preview-button:hover {
+            background: #c0392b;
+        }
+        .format-control {
+            position: relative;
+            display: inline-block;
+        }
+        .format-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 190px;
+            justify-content: flex-start;
+            padding-right: 40px;
+        }
+        .download-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            position: absolute;
+        }
+        .download-icon:hover,
+        .download-icon:focus-visible {
+            background: rgba(255, 255, 255, 0.35);
+        }
+        .download-icon::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 8px);
+            right: 0;
+            background: #2d3436;
+            color: #fff;
+            padding: 5px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: normal;
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateY(4px);
+            pointer-events: none;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+        .download-icon:hover::after,
+        .download-icon:focus-visible::after {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .download-icon svg {
+            width: 12px;
+            height: 12px;
+            fill: currentColor;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left-panel">
+            <h1>Resume Formatter</h1>
+            <p>Paste your resume JSON below:</p>
+            <div id="jsonEditor"></div>
+            <div id="error" class="error"></div>
+            <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+                <div class="format-control">
+                    <button class="preview-button format-button" onclick="handleFormatButtonClick('resume.html')">
+                        <span>View Format 1</span>
+                    </button>
+                    <button
+                        class="download-icon"
+                        type="button"
+                        aria-label="Download Format 1 PDF"
+                        data-tooltip="Download PDF"
+                        onclick="handleDownloadIconClick(event, 'resume.html', 1)"
+                    >
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.29a1 1 0 1 1 1.4 1.41l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.41L11 12.59V4a1 1 0 0 1 1-1zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="format-control">
+                    <button class="preview-button format-button" onclick="handleFormatButtonClick('resume2.html')">
+                        <span>View Format 2</span>
+                    </button>
+                    <button
+                        class="download-icon"
+                        type="button"
+                        aria-label="Download Format 2 PDF"
+                        data-tooltip="Download PDF"
+                        onclick="handleDownloadIconClick(event, 'resume2.html', 2)"
+                    >
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.29a1 1 0 1 1 1.4 1.41l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.41L11 12.59V4a1 1 0 0 1 1-1zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="format-control">
+                    <button class="preview-button format-button" onclick="handleFormatButtonClick('resume3.html')">
+                        <span>View Format 3</span>
+                    </button>
+                    <button
+                        class="download-icon"
+                        type="button"
+                        aria-label="Download Format 3 PDF"
+                        data-tooltip="Download PDF"
+                        onclick="handleDownloadIconClick(event, 'resume3.html', 3)"
+                    >
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.29a1 1 0 1 1 1.4 1.41l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.41L11 12.59V4a1 1 0 0 1 1-1zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.14/ace.js"></script>
+    <script>
+        let editor;
+
+        // Initialize the Ace Editor
+        document.addEventListener('DOMContentLoaded', function() {
+            editor = ace.edit('jsonEditor');
+            editor.session.setMode('ace/mode/json');
+            editor.setTheme('ace/theme/chrome');
+            editor.setValue('');
+            editor.setFontSize(11);
+            editor.setOptions({
+                enableBasicAutocompletion: true,
+                enableLiveAutocompletion: true,
+                enableSnippets: true
+            });
+
+            // Auto-format JSON when pasted
+            document.getElementById('jsonEditor').addEventListener('paste', function(e) {
+                setTimeout(() => {
+                    const content = editor.getValue();
+                    try {
+                        const parsed = JSON.parse(content);
+                        const formatted = JSON.stringify(parsed, null, 2);
+                        editor.setValue(formatted);
+                        editor.clearSelection();
+                    } catch (err) {
+                        // Invalid JSON, don't auto-format
+                    }
+                }, 10);
+            });
+
+            // Update previews when JSON changes
+            editor.session.on('change', function() {
+                // Preview removed
+            });
+
+            // Also update on key events for real-time preview
+            editor.session.on('changeAnnotation', function() {
+                // Preview removed
+            });
+
+            // Initial preview load - removed
+        });
+
+        function getValidatedResumeData() {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = '';
+            const jsonText = editor.getValue();
+
+            if (!jsonText || jsonText.trim() === '') {
+                errorDiv.textContent = 'Please enter JSON data.';
+                return null;
+            }
+
+            try {
+                return JSON.parse(jsonText);
+            } catch (e) {
+                errorDiv.textContent = 'Invalid JSON: ' + e.message;
+                return null;
+            }
+        }
+
+        function viewResume(targetPage) {
+            const resumeData = getValidatedResumeData();
+            if (!resumeData) {
+                return;
+            }
+
+            localStorage.setItem('resumeData', JSON.stringify(resumeData));
+            window.open(targetPage, '_blank');
+        }
+
+        function handleFormatButtonClick(templateName) {
+            viewResume(templateName);
+        }
+
+        function handleDownloadIconClick(event, templateName, formatNumber) {
+            event.preventDefault();
+            event.stopPropagation();
+            downloadResumePdf(templateName, formatNumber);
+        }
+
+        async function downloadResumePdf(templateName, formatNumber) {
+            const errorDiv = document.getElementById('error');
+            const resumeData = getValidatedResumeData();
+            if (!resumeData) {
+                return;
+            }
+
+            errorDiv.textContent = 'Generating PDF. Please wait...';
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/export-pdf', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        template: templateName,
+                        resume_data: resumeData
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(errorText || 'PDF generation failed');
+                }
+
+                const pdfBlob = await response.blob();
+                const downloadUrl = URL.createObjectURL(pdfBlob);
+                const link = document.createElement('a');
+                link.href = downloadUrl;
+                link.download = `resume-format-${formatNumber}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(downloadUrl);
+                errorDiv.textContent = '';
+            } catch (e) {
+                errorDiv.textContent = 'Unable to generate PDF. Start Python server with: python server.py';
+                console.error('PDF generation error:', e);
+            }
+        }
+    </script>
+</body>
+</html>
